@@ -107,7 +107,7 @@ ai-modeling-project/
 
 ## 9. 환경과 재현
 
-- 파이썬은 수업 가상환경(`../ai-modeling/.venv`, Python 3.12) 버전을 그대로 쓴다. `requirements.txt` 는 실제로 쓰는 것만 고정: `numpy==2.4.6 pandas==3.0.5 scikit-learn==1.9.0 matplotlib==3.11.1 shap==0.51.0`.
+- 파이썬은 수업 가상환경(`../ai-modeling/.venv`, Python 3.12) 버전을 그대로 쓴다. `requirements.txt` 는 실제로 쓰는 것만, **가상환경에 실제 설치된 버전**으로 고정: `numpy==2.4.4 pandas==3.0.2 scikit-learn==1.8.0 matplotlib==3.11.2 shap==0.52.0` (수업 저장소의 requirements.txt 숫자와 실제 설치 버전이 달라서 설치된 쪽을 따름). pytest는 없으므로 테스트는 `assert` 를 쓰는 일반 파이썬 스크립트로 돌린다.
 - XGBoost/LightGBM은 환경에 없으므로 쓰지 않는다. 부스팅은 `HistGradientBoostingClassifier`.
 - 원본 화재 CSV는 이용허락 제한이 없으므로 **저장소에 함께 올린다**(짝이 바로 재현 가능). 분할된 train/valid/test.csv 는 `02_split.py` 로 다시 만들 수 있으므로 올리지 않는다. `.gitignore` 를 이에 맞게 고친다.
 - README 실행 순서: `python src/01_look.py` → … → `10_checks.py`, 마지막에 `11_final_test.py`. 보고서 숫자와 같아야 한다.
