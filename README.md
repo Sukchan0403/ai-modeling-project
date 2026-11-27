@@ -1,22 +1,22 @@
-# 청소년건강행태조사 분류 프로젝트
+# 화재 인명피해 예측 (분류)
 
-인공지능 모델링 2학기 프로젝트 (분류). 질문·결정자·비용은 주제 카드 작성 후 채운다.
+인공지능 모델링 2학기 프로젝트. 119 화재 신고 시점 정보만으로 그 화재에서 인명피해가 날지 맞힌다.
+질문·결정자·비용은 [`topic_card.md`](topic_card.md), 데이터 설명은 [`data_card.md`](data_card.md).
 
-## 데이터 받기
+## 데이터
 
-원본 데이터는 질병관리청 이용 조건에 따라 이 저장소에 올리지 않는다. 직접 받아서 아래 위치에 둔다.
-
-1. [청소년건강행태조사 원시자료 메뉴](https://www.kdca.go.kr/yhs/yhshmpg/result/yhsresult/rawDtaList.do)에 로그인 후 접속
-2. **2025년(제21차) SAS** 파일 선택 → 「원시자료 이용자 개인정보 수집」 동의 → 다운로드
-3. 압축을 풀어 `kyrbs2025.sas7bdat` 를 `data/raw/kyrbs2025.sas7bdat` 에 둔다
-4. (선택) 이용지침서·변수 설명서는 `data/guide/` 에 둔다
-
-```
-data/
-├── raw/kyrbs2025.sas7bdat   # 54,170명 × 147열
-└── guide/                   # 이용지침서 PDF, 변수 설명서 xlsx
-```
+원본 `data/raw/소방청_연간화재통계_20241231.csv` 는 저장소에 포함되어 있다
+(공공데이터포털 [소방청_연간화재통계](https://www.data.go.kr/data/15060386/fileData.do), 이용허락범위 제한 없음).
+분할 파일(`data/train.csv` 등)은 스크립트로 다시 만들기 때문에 올리지 않는다.
 
 ## 실행 방법
 
-(작성 예정)
+저장소 맨 위 폴더에서 실행한다. Python 3.12.
+
+```bash
+pip install -r requirements.txt
+python tests/check_common.py   # 공통 모듈 검사 → "모든 검사 통과"
+python src/01_look.py          # 데이터 크기·기간·정답 비율
+```
+
+(2차시 이후 스크립트는 차시마다 추가)
