@@ -1,0 +1,11 @@
+# 원본 데이터와 질병관리청 지침서는 재배포하지 않는다 (README의 '데이터 받기' 참고)
+data/
+
+# 파이썬·환경
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
