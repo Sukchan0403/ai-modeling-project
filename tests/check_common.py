@@ -9,7 +9,7 @@ import pandas as pd
 
 from common import (CAT_FEATURES, LEAK_COLS, add_target, add_time_features, load_raw,
                     make_features, make_preprocessor, precision_at_k, prepare, recall_at_k,
-                    split_data)
+                    split_data, ROOT, rule_to_scores, update_scoreboard)
 
 
 def test_add_target():
@@ -76,6 +76,28 @@ def test_unseen_category():
     assert pre.transform(new).shape[0] == 1
 
 
+def test_rule_scores_fill_to_k():
+    # 규칙에 걸린 게 K보다 많으면 걸린 것 중에서만 K개를 고른다
+    hit = np.array([True] * 30 + [False] * 70)
+    top = np.argsort(-rule_to_scores(hit, k=10), kind="stable")[:10]
+    assert hit[top].all()
+    # 모자라면 걸린 3개를 모두 넣고 나머지 7개는 무작위로 채운다
+    hit2 = np.array([True] * 3 + [False] * 97)
+    top2 = np.argsort(-rule_to_scores(hit2, k=10), kind="stable")[:10]
+    assert hit2[top2].sum() == 3
+
+
+def test_update_scoreboard_overwrites():
+    # 같은 모델을 다시 돌리면 줄이 늘지 않고 덮어쓴다
+    tmp = ROOT / "data" / "_tmp_board.csv"
+    row = {"모델": "A", "train_recall@10": 0.1, "valid_recall@10": 0.2,
+           "valid_precision@10": 0.3, "valid_pr_auc": 0.4, "비고": ""}
+    update_scoreboard(row, tmp)
+    board = update_scoreboard({**row, "valid_recall@10": 0.5}, tmp)
+    tmp.unlink()
+    assert len(board) == 1 and board.loc[0, "valid_recall@10"] == 0.5
+
+
 if __name__ == "__main__":
     test_add_target()
     test_time_features()
@@ -86,4 +108,6 @@ if __name__ == "__main__":
     test_split_disjoint_and_complete()
     test_split_stratified()
     test_split_reproducible()
+    test_rule_scores_fill_to_k()
+    test_update_scoreboard_overwrites()
     print("모든 검사 통과")

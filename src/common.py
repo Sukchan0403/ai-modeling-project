@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.metrics import average_precision_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder
 
@@ -104,3 +105,40 @@ def split_data(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFra
     # 2) 남은 80% 중 25%를 Valid로 → 전체의 20%
     train, valid = train_test_split(rest, test_size=0.25, stratify=rest[TARGET], random_state=42)
     return train, valid, test
+
+
+# ---------------------------------------------------------------- 순위표
+SCOREBOARD_PATH = ROOT / "scoreboard.csv"
+BOARD_COLS = ["모델", "train_recall@10", "valid_recall@10", "valid_precision@10", "valid_pr_auc", "비고"]
+
+
+def rule_to_scores(hit: np.ndarray, k: int, seed: int = 42) -> np.ndarray:
+    """사람 규칙(걸림/안 걸림)을 점수로 바꾼다. 걸린 화재는 1점 + 작은 무작위 값,
+    안 걸린 화재는 작은 무작위 값만 준다. 그래서 상위 k개를 고르면 걸린 화재가 먼저 뽑히고,
+    걸린 게 k보다 많으면 그중 무작위로, 모자라면 나머지를 무작위로 채운다."""
+    rng = np.random.default_rng(seed)
+    hit = np.asarray(hit, dtype=bool)
+    return hit.astype(float) + rng.random(len(hit)) * 0.5
+
+
+def score_row(name, y_train, s_train, y_valid, s_valid, note: str = "") -> dict:
+    """순위표 한 줄 만들기. Train은 과적합을 보려고 Recall@10%만, Valid는 지표 3개."""
+    return {
+        "모델": name,
+        "train_recall@10": recall_at_k(y_train, s_train),
+        "valid_recall@10": recall_at_k(y_valid, s_valid),
+        "valid_precision@10": precision_at_k(y_valid, s_valid),
+        "valid_pr_auc": float(average_precision_score(y_valid, s_valid)),
+        "비고": note,
+    }
+
+
+def update_scoreboard(row: dict, path: Path = SCOREBOARD_PATH) -> pd.DataFrame:
+    """scoreboard.csv에 한 줄 기록. 같은 모델 이름이 있으면 덮어쓰고, Valid Recall@10% 높은 순으로 저장."""
+    board = pd.read_csv(path, encoding="utf-8-sig") if path.exists() else pd.DataFrame(columns=BOARD_COLS)
+    board = board[board["모델"] != row["모델"]]
+    board = pd.concat([board, pd.DataFrame([row])], ignore_index=True)[BOARD_COLS]
+    board = board.sort_values("valid_recall@10", ascending=False, ignore_index=True)
+    board = board.round(4)
+    board.to_csv(path, index=False, encoding="utf-8-sig")
+    return board
