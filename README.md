@@ -17,6 +17,8 @@
 pip install -r requirements.txt
 python tests/check_common.py   # 공통 모듈 검사 → "모든 검사 통과"
 python src/01_look.py          # 데이터 크기·기간·정답 비율
+python src/02_split.py         # Train/Valid/Test 분할 → data/*.csv
+python src/03_explore.py       # 탐색 그래프 2개 → figures/
 ```
 
 (2차시 이후 스크립트는 차시마다 추가)
