@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder
 
 # ---------------------------------------------------------------- 경로
@@ -87,3 +88,19 @@ def make_preprocessor(min_frequency: int = 20) -> ColumnTransformer:
     처음 보는 범주는 '기타' 칸 하나로 묶는다. fit은 반드시 Train으로만 한다."""
     encoder = OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=min_frequency)
     return ColumnTransformer([("범주", encoder, CAT_FEATURES)])
+
+
+# ---------------------------------------------------------------- 분할
+TRAIN_PATH = DATA_DIR / "train.csv"
+VALID_PATH = DATA_DIR / "valid.csv"
+TEST_PATH = DATA_DIR / "test.csv"  # 최종 판정(11_final_test.py)에서만 읽는다
+
+
+def split_data(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Train 60% / Valid 20% / Test 20%로 나눈다. 인명피해 비율이 세 덩어리에 똑같이
+    들어가도록 층화(stratify)하고, random_state=42로 고정한다. df는 prepare()를 거친 것."""
+    # 1) 먼저 Test 20%를 떼어 놓는다
+    rest, test = train_test_split(df, test_size=0.2, stratify=df[TARGET], random_state=42)
+    # 2) 남은 80% 중 25%를 Valid로 → 전체의 20%
+    train, valid = train_test_split(rest, test_size=0.25, stratify=rest[TARGET], random_state=42)
+    return train, valid, test

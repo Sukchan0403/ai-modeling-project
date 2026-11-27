@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 
 from common import (CAT_FEATURES, LEAK_COLS, add_target, add_time_features, load_raw,
-                    make_features, make_preprocessor, precision_at_k, prepare, recall_at_k)
+                    make_features, make_preprocessor, precision_at_k, prepare, recall_at_k,
+                    split_data)
 
 
 def test_add_target():
@@ -33,10 +34,31 @@ def test_recall_at_k():
 
 
 def test_recall_at_k_ties_stable():
-    # 점수가 모두 같아도 매번 같은 값이 나와야 한다(재현성)
-    y = np.array([0, 1] * 50)
+    # 점수가 모두 같으면 앞쪽 행부터 고른다 → 매번 같은 결과(재현성)
+    y = np.array([1, 0] * 50)
     s = np.zeros(100)
-    assert recall_at_k(y, s) == recall_at_k(y, s)
+    assert recall_at_k(y, s) == 0.1  # 상위 10행 안에 1이 5개, 전체 1은 50개
+
+
+def test_split_disjoint_and_complete():
+    # 세 덩어리가 겹치지 않고, 합치면 원본 그대로
+    tr, va, te = split_data(prepare(load_raw()))
+    assert len(tr) + len(va) + len(te) == 37614
+    a, b, c = set(tr.index), set(va.index), set(te.index)
+    assert not (a & b or a & c or b & c)
+
+
+def test_split_stratified():
+    # 층화했으므로 세 덩어리의 인명피해 비율이 전체(0.046)와 거의 같다
+    for part in split_data(prepare(load_raw())):
+        assert abs(part["y"].mean() - 0.046) < 0.002
+
+
+def test_split_reproducible():
+    # 같은 random_state면 두 번 나눠도 똑같다(짝 재현)
+    a = split_data(prepare(load_raw()))[0].index
+    b = split_data(prepare(load_raw()))[0].index
+    assert list(a) == list(b)
 
 
 def test_no_leak_columns():
@@ -61,4 +83,7 @@ if __name__ == "__main__":
     test_recall_at_k_ties_stable()
     test_no_leak_columns()
     test_unseen_category()
+    test_split_disjoint_and_complete()
+    test_split_stratified()
+    test_split_reproducible()
     print("모든 검사 통과")
