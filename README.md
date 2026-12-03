@@ -19,6 +19,9 @@ python tests/check_common.py   # 공통 모듈 검사 → "모든 검사 통과"
 python src/01_look.py          # 데이터 크기·기간·정답 비율
 python src/02_split.py         # Train/Valid/Test 분할 → data/*.csv
 python src/03_explore.py       # 탐색 그래프 2개 → figures/
+python src/04_baselines.py     # 기준선 2개(무작위·사람 규칙) → scoreboard.csv
+python src/05_models.py        # 모델 4개 → scoreboard.csv
+python src/06_scoreboard_plot.py  # 순위표 막대그래프 → figures/scoreboard_bar.png
 ```
 
 (2차시 이후 스크립트는 차시마다 추가)
