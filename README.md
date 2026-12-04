@@ -27,6 +27,7 @@ python src/08_threshold.py     # K 1~30% 재현율·정밀도 → figures/thresh
 python src/09_importance.py    # 순열 중요도 → figures/importance.png
 python src/10_checks.py        # 누수 실험·시간 분할·5겹 교차검증 (약 15초)
 python src/11_final_test.py    # 최종 판정: Test 채점 + 혼동행렬 → figures/confusion_matrix.png
+python src/12_report_extras.py # 보고서용 추가 숫자(F1·AUC·임계값·틀린 사례, Valid만 사용)
 ```
 
 `src/07_overfit.py` 의 결정트리는 깊이만 바꾸고 나머지는 기본값(min_samples_leaf=1)이라, 순위표의 결정트리(min_samples_leaf=20)와 숫자가 다르다.
