@@ -25,8 +25,10 @@ python src/06_scoreboard_plot.py  # 순위표 막대그래프 → figures/scoreb
 python src/07_overfit.py       # 과적합 실험(결정트리 깊이 1~20) → figures/overfit_depth.png
 python src/08_threshold.py     # K 1~30% 재현율·정밀도 → figures/threshold_k.png
 python src/09_importance.py    # 순열 중요도 → figures/importance.png
+python src/10_checks.py        # 누수 실험·시간 분할·5겹 교차검증 (약 15초)
+python src/11_final_test.py    # 최종 판정: Test 채점 + 혼동행렬 → figures/confusion_matrix.png
 ```
 
 `src/07_overfit.py` 의 결정트리는 깊이만 바꾸고 나머지는 기본값(min_samples_leaf=1)이라, 순위표의 결정트리(min_samples_leaf=20)와 숫자가 다르다.
 
-`data/test.csv` 를 읽는 `src/11_final_test.py` 는 5차시 '최종 판정' 때 추가된다.
+`data/test.csv` 를 읽는 파일은 `src/11_final_test.py` 하나뿐이다. 최종 판정은 2026-12-04 에 한 번 실행했고, 다시 돌리는 건 숫자 재현 확인용이다(모델을 바꾸는 데 쓰지 않는다).

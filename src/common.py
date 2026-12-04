@@ -126,6 +126,11 @@ SCOREBOARD_PATH = ROOT / "scoreboard.csv"
 BOARD_COLS = ["모델", "train_recall@10", "valid_recall@10", "valid_precision@10", "valid_pr_auc", "비고"]
 
 
+def human_rule(df: pd.DataFrame) -> np.ndarray:
+    """학생 규칙: '주거면서 새벽 0~6시면 추가 출동' (6시대 포함)."""
+    return ((df["장소대분류"] == "주거") & (df["시"].between(0, 6))).to_numpy()
+
+
 def rule_to_scores(hit: np.ndarray, seed: int = 42) -> np.ndarray:
     """사람 규칙(걸림/안 걸림)을 점수로 바꾼다. 걸린 화재는 1점 + 작은 무작위 값,
     안 걸린 화재는 작은 무작위 값만 준다. 그래서 recall_at_k 가 상위 k개를 고르면 걸린 화재가 먼저 뽑히고,

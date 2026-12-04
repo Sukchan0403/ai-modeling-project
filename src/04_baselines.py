@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from common import TARGET, TRAIN_PATH, VALID_PATH, rule_to_scores, score_row, update_scoreboard
+from common import TARGET, human_rule, TRAIN_PATH, VALID_PATH, rule_to_scores, score_row, update_scoreboard
 
 print("[이 스크립트가 하는 일]")
 print("1. 무작위 점수로 상위 10%를 고르는 '아무것도 안 함' 기준선을 잰다.")
@@ -24,11 +24,6 @@ print(f"무작위: Valid Recall@10% = {row['valid_recall@10']:.3f}")
 
 
 # ---------------------------------------------------------------- 기준선 2: 사람 규칙
-def human_rule(df: pd.DataFrame) -> np.ndarray:
-    """학생 규칙: '주거면서 새벽 0~6시면 추가 출동' (6시대 포함)."""
-    return ((df["장소대분류"] == "주거") & (df["시"].between(0, 6))).to_numpy()
-
-
 hit_tr, hit_va = human_rule(train), human_rule(valid)
 k_tr, k_va = int(len(train) * 0.10), int(len(valid) * 0.10)
 print(f"\n사람 규칙에 걸린 화재: Train {hit_tr.sum()}건 (K={k_tr}), Valid {hit_va.sum()}건 (K={k_va})")
