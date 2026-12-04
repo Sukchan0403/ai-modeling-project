@@ -6,7 +6,11 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.metrics import average_precision_score
 from sklearn.model_selection import train_test_split
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
+from sklearn.tree import DecisionTreeClassifier
 
 # ---------------------------------------------------------------- 경로
 # 이 파일 위치를 기준으로 잡아서, 어느 폴더에서 실행해도 같은 파일을 찾는다
@@ -142,3 +146,33 @@ def update_scoreboard(row: dict, path: Path = SCOREBOARD_PATH) -> pd.DataFrame:
     board = board.round(4)
     board.to_csv(path, index=False, encoding="utf-8-sig")
     return board
+
+
+def load_train_valid():
+    """Train·Valid 만 읽는다 (Test 는 절대 여기서 읽지 않는다)."""
+    train = pd.read_csv(TRAIN_PATH, encoding="utf-8-sig")
+    valid = pd.read_csv(VALID_PATH, encoding="utf-8-sig")
+    return train, valid
+
+
+def dense_preprocessor(min_frequency: int = 20) -> ColumnTransformer:
+    """HistGradientBoosting 은 빈칸이 많은(희소) 행렬을 못 받아서, 일반 행렬로 내보내는 전처리."""
+    enc = OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=min_frequency, sparse_output=False)
+    return ColumnTransformer([("범주", enc, CAT_FEATURES)])
+
+
+# 3차시에 쓴 모델 4개의 설정. 이름 → (모델 만드는 함수, 비고)
+MODEL_SPECS = {
+    "로지스틱 회귀": (lambda: LogisticRegression(max_iter=1000), "max_iter=1000"),
+    "결정트리": (lambda: DecisionTreeClassifier(max_depth=6, min_samples_leaf=20, random_state=42),
+             "max_depth=6, min_samples_leaf=20"),
+    "랜덤포레스트": (lambda: RandomForestClassifier(n_estimators=300, min_samples_leaf=5, n_jobs=-1, random_state=42),
+               "n_estimators=300, min_samples_leaf=5"),
+    "부스팅(HistGB)": (lambda: HistGradientBoostingClassifier(random_state=42), "기본값"),
+}
+
+
+def make_model_pipeline(name: str) -> Pipeline:
+    """'전처리 + 모델'을 한 Pipeline 으로 묶는다. fit 하면 전처리 기준도 Train 에서만 배운다."""
+    pre = dense_preprocessor() if name == "부스팅(HistGB)" else make_preprocessor()
+    return Pipeline([("전처리", pre), ("모델", MODEL_SPECS[name][0]())])

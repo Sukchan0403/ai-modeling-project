@@ -22,6 +22,9 @@ python src/03_explore.py       # 탐색 그래프 2개 → figures/
 python src/04_baselines.py     # 기준선 2개(무작위·사람 규칙) → scoreboard.csv
 python src/05_models.py        # 모델 4개 → scoreboard.csv
 python src/06_scoreboard_plot.py  # 순위표 막대그래프 → figures/scoreboard_bar.png
+python src/07_overfit.py       # 과적합 실험(결정트리 깊이 1~20) → figures/overfit_depth.png
+python src/08_threshold.py     # K 1~30% 재현율·정밀도 → figures/threshold_k.png
+python src/09_importance.py    # 순열 중요도 → figures/importance.png
 ```
 
 (2차시 이후 스크립트는 차시마다 추가)
