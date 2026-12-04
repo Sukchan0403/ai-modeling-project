@@ -67,24 +67,34 @@ def make_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- 점수 계산
-def _top_k(y_true, scores, frac: float):
-    """점수가 높은 순서로 상위 k개의 정답을 돌려준다. 동점이면 원래 순서를 지켜서 매번 같은 결과가 나온다."""
-    y_true = np.asarray(y_true)
+def _hits_at_k(y_true, scores, frac: float):
+    """상위 k개(k = 행 수 × frac)에 담긴 정답(1)의 개수를 돌려준다.
+    점수가 같은 행이 k 경계에 걸리면(동점), 그중 몇 개를 고를지는 정할 근거가 없다.
+    그래서 '동점 묶음에서 무작위로 고른다면 평균적으로 몇 개가 맞나'(기댓값)를 쓴다.
+    → 파일 순서 같은 우연에 점수가 흔들리지 않고, 매번 같은 값이 나온다."""
+    y_true = np.asarray(y_true, dtype=float)
+    scores = np.asarray(scores, dtype=float)
     k = int(len(y_true) * frac)
-    order = np.argsort(-np.asarray(scores, dtype=float), kind="stable")
-    return y_true[order[:k]], k
+    if k == 0:
+        return 0.0, 0
+    cut = np.sort(scores)[::-1][k - 1]          # k번째로 높은 점수 = 경계 점수
+    above = scores > cut                         # 경계보다 확실히 높은 행은 다 뽑힌다
+    tied = scores == cut                         # 경계 점수와 같은 동점 묶음
+    need = k - above.sum()                       # 동점 묶음에서 더 뽑아야 하는 개수
+    hits = y_true[above].sum() + need * y_true[tied].mean()
+    return float(hits), k
 
 
 def recall_at_k(y_true, scores, frac: float = 0.10) -> float:
     """상위 frac(기본 10%) 안에 실제 인명피해 화재를 몇 %나 담았나."""
-    top, _ = _top_k(y_true, scores, frac)
-    return float(top.sum() / np.asarray(y_true).sum())
+    hits, _ = _hits_at_k(y_true, scores, frac)
+    return float(hits / np.asarray(y_true).sum())
 
 
 def precision_at_k(y_true, scores, frac: float = 0.10) -> float:
     """상위 frac(기본 10%)로 고른 화재 중 실제 인명피해 화재의 비율."""
-    top, k = _top_k(y_true, scores, frac)
-    return float(top.sum() / k)
+    hits, k = _hits_at_k(y_true, scores, frac)
+    return float(hits / k) if k else 0.0
 
 
 # ---------------------------------------------------------------- 전처리
@@ -116,10 +126,10 @@ SCOREBOARD_PATH = ROOT / "scoreboard.csv"
 BOARD_COLS = ["모델", "train_recall@10", "valid_recall@10", "valid_precision@10", "valid_pr_auc", "비고"]
 
 
-def rule_to_scores(hit: np.ndarray, k: int, seed: int = 42) -> np.ndarray:
+def rule_to_scores(hit: np.ndarray, seed: int = 42) -> np.ndarray:
     """사람 규칙(걸림/안 걸림)을 점수로 바꾼다. 걸린 화재는 1점 + 작은 무작위 값,
-    안 걸린 화재는 작은 무작위 값만 준다. 그래서 상위 k개를 고르면 걸린 화재가 먼저 뽑히고,
-    걸린 게 k보다 많으면 그중 무작위로, 모자라면 나머지를 무작위로 채운다."""
+    안 걸린 화재는 작은 무작위 값만 준다. 그래서 recall_at_k 가 상위 k개를 고르면 걸린 화재가 먼저 뽑히고,
+    걸린 게 k보다 많으면 그중 무작위로, 모자라면 나머지를 무작위로 채우게 된다."""
     rng = np.random.default_rng(seed)
     hit = np.asarray(hit, dtype=bool)
     return hit.astype(float) + rng.random(len(hit)) * 0.5
@@ -129,10 +139,11 @@ def score_row(name, y_train, s_train, y_valid, s_valid, note: str = "") -> dict:
     """순위표 한 줄 만들기. Train은 과적합을 보려고 Recall@10%만, Valid는 지표 3개."""
     return {
         "모델": name,
-        "train_recall@10": recall_at_k(y_train, s_train),
-        "valid_recall@10": recall_at_k(y_valid, s_valid),
-        "valid_precision@10": precision_at_k(y_valid, s_valid),
-        "valid_pr_auc": float(average_precision_score(y_valid, s_valid)),
+        # 소수 넷째 자리로 맞춰 두어야 화면 출력과 scoreboard.csv 숫자가 똑같다
+        "train_recall@10": round(recall_at_k(y_train, s_train), 4),
+        "valid_recall@10": round(recall_at_k(y_valid, s_valid), 4),
+        "valid_precision@10": round(precision_at_k(y_valid, s_valid), 4),
+        "valid_pr_auc": round(float(average_precision_score(y_valid, s_valid)), 4),
         "비고": note,
     }
 

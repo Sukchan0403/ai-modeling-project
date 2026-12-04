@@ -34,10 +34,20 @@ def test_recall_at_k():
 
 
 def test_recall_at_k_ties_stable():
-    # 점수가 모두 같으면 앞쪽 행부터 고른다 → 매번 같은 결과(재현성)
+    # 점수가 모두 같으면 순서와 상관없이 '동점 묶음에서 무작위로 뽑을 때의 평균'을 쓴다
     y = np.array([1, 0] * 50)
     s = np.zeros(100)
-    assert recall_at_k(y, s) == 0.1  # 상위 10행 안에 1이 5개, 전체 1은 50개
+    assert recall_at_k(y, s) == 0.1  # 10개를 뽑으면 평균 5개가 1, 전체 1은 50개
+    # 1이 앞에 몰려 있어도 결과가 같아야 한다(파일 순서에 흔들리지 않음)
+    y2 = np.array([1] * 50 + [0] * 50)
+    assert recall_at_k(y2, s) == 0.1
+
+
+def test_recall_at_k_partial_tie():
+    # 0.9 두 개는 확실히 뽑히고, 남은 1자리는 0.5 동점 4개(1이 2개) 중에서 → 평균 0.5개
+    y = np.array([1, 0, 1, 1, 0, 0] + [0] * 24)
+    s = np.array([0.9, 0.9, 0.5, 0.5, 0.5, 0.5] + [0.1] * 24)
+    assert abs(recall_at_k(y, s, frac=0.10) - (1 + 0.5) / 3) < 1e-12
 
 
 def test_split_disjoint_and_complete():
@@ -79,11 +89,11 @@ def test_unseen_category():
 def test_rule_scores_fill_to_k():
     # 규칙에 걸린 게 K보다 많으면 걸린 것 중에서만 K개를 고른다
     hit = np.array([True] * 30 + [False] * 70)
-    top = np.argsort(-rule_to_scores(hit, k=10), kind="stable")[:10]
+    top = np.argsort(-rule_to_scores(hit), kind="stable")[:10]
     assert hit[top].all()
     # 모자라면 걸린 3개를 모두 넣고 나머지 7개는 무작위로 채운다
     hit2 = np.array([True] * 3 + [False] * 97)
-    top2 = np.argsort(-rule_to_scores(hit2, k=10), kind="stable")[:10]
+    top2 = np.argsort(-rule_to_scores(hit2), kind="stable")[:10]
     assert hit2[top2].sum() == 3
 
 
@@ -103,6 +113,7 @@ if __name__ == "__main__":
     test_time_features()
     test_recall_at_k()
     test_recall_at_k_ties_stable()
+    test_recall_at_k_partial_tie()
     test_no_leak_columns()
     test_unseen_category()
     test_split_disjoint_and_complete()

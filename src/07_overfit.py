@@ -14,7 +14,8 @@ plt.rcParams["font.family"] = "AppleGothic"
 plt.rcParams["axes.unicode_minus"] = False
 
 print("[이 스크립트가 하는 일]")
-print("1. 결정트리의 깊이(max_depth)만 1부터 20까지 바꾸며 Train 으로 학습한다. (다른 설정은 기본값)")
+print("1. 결정트리의 깊이(max_depth)만 1부터 20까지 바꾸며 Train 으로 학습한다.")
+print("   (다른 설정은 기본값: min_samples_leaf=1. 순위표의 결정트리(min_samples_leaf=20)와 달라서 숫자가 다르다)")
 print("2. 깊이마다 Train 과 Valid 의 Recall@10%, PR-AUC 를 잰다.")
 print("3. 두 점수를 나란히 그려 figures/overfit_depth.png 로 저장한다.\n")
 
@@ -46,7 +47,8 @@ fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
 for ax, metric, title in [(axes[0], "recall@10", "Recall@10% (1순위 지표)"), (axes[1], "pr_auc", "PR-AUC (2순위 지표)")]:
     ax.plot(res["깊이"], res[f"train_{metric}"], "o-", color="#3b6fd9", label="Train")
     ax.plot(res["깊이"], res[f"valid_{metric}"], "o-", color="#d9603b", label="Valid")
-    ax.axvline(best["깊이"], color="gray", ls="--", lw=1, label=f"Valid 최고 (깊이 {int(best['깊이'])})")
+    best_d = int(res.loc[res[f"valid_{metric}"].idxmax(), "깊이"])  # 그래프마다 자기 지표 기준 최고 깊이
+    ax.axvline(best_d, color="gray", ls="--", lw=1, label=f"Valid 최고 (깊이 {best_d})")
     ax.set_xlabel("결정트리 최대 깊이 (max_depth)")
     ax.set_title(title)
     ax.set_xticks(range(1, 21, 2))

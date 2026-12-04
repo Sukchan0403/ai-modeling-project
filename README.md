@@ -27,4 +27,6 @@ python src/08_threshold.py     # K 1~30% 재현율·정밀도 → figures/thresh
 python src/09_importance.py    # 순열 중요도 → figures/importance.png
 ```
 
-(2차시 이후 스크립트는 차시마다 추가)
+`src/07_overfit.py` 의 결정트리는 깊이만 바꾸고 나머지는 기본값(min_samples_leaf=1)이라, 순위표의 결정트리(min_samples_leaf=20)와 숫자가 다르다.
+
+`data/test.csv` 를 읽는 `src/11_final_test.py` 는 5차시 '최종 판정' 때 추가된다.

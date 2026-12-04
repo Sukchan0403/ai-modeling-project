@@ -18,7 +18,7 @@ y_tr, y_va = train[TARGET].to_numpy(), valid[TARGET].to_numpy()
 # 정보를 하나도 안 쓰고 무작위로 10%를 고르면, 인명피해 화재도 약 10%만 담긴다
 rng = np.random.default_rng(42)
 row = score_row("아무것도 안 함(무작위)", y_tr, rng.random(len(train)), y_va, rng.random(len(valid)),
-                note="무작위 점수(seed 42)")
+                note="무작위 점수(seed 42). 학습이 없어 Train 값은 과적합 신호 아님")
 update_scoreboard(row)
 print(f"무작위: Valid Recall@10% = {row['valid_recall@10']:.3f}")
 
@@ -33,8 +33,8 @@ hit_tr, hit_va = human_rule(train), human_rule(valid)
 k_tr, k_va = int(len(train) * 0.10), int(len(valid) * 0.10)
 print(f"\n사람 규칙에 걸린 화재: Train {hit_tr.sum()}건 (K={k_tr}), Valid {hit_va.sum()}건 (K={k_va})")
 print(f"걸린 화재 중 실제 인명피해 비율(Valid): {y_va[hit_va].mean():.3f}")
-row = score_row("사람 규칙", y_tr, rule_to_scores(hit_tr, k_tr), y_va, rule_to_scores(hit_va, k_va),
-                note=f"주거+0~6시, Valid 걸린 {hit_va.sum()}건 → {k_va}건으로 무작위 맞춤")
+row = score_row("사람 규칙", y_tr, rule_to_scores(hit_tr), y_va, rule_to_scores(hit_va),
+                note=f"주거+0~6시, Valid 걸린 {hit_va.sum()}건 → {k_va}건으로 무작위 맞춤. 학습이 없어 Train 값은 과적합 신호 아님")
 board = update_scoreboard(row)
 print(f"사람 규칙: Valid Recall@10% = {row['valid_recall@10']:.3f}\n")
-print(board.round(3).to_string(index=False))
+print(board.to_string(index=False, float_format="%.3f"))

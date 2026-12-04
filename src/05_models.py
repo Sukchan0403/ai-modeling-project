@@ -25,4 +25,4 @@ for name, (_, note) in MODEL_SPECS.items():
 
 print("\n=== 순위표 (Valid Recall@10% 높은 순) ===")
 board = pd.read_csv(SCOREBOARD_PATH, encoding="utf-8-sig")
-print(board.round(3).to_string(index=False))
+print(board.to_string(index=False, float_format="%.3f"))

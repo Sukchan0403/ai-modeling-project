@@ -16,7 +16,7 @@ print("2. 모델별 Valid Recall@10% 를 가로 막대로 그리고, 무작위 �
 print("3. figures/scoreboard_bar.png 로 저장하고 순위표를 출력한다.\n")
 
 board = pd.read_csv(SCOREBOARD_PATH, encoding="utf-8-sig").sort_values("valid_recall@10")
-print(board.sort_values("valid_recall@10", ascending=False).round(3).to_string(index=False), "\n")
+print(board.sort_values("valid_recall@10", ascending=False).to_string(index=False, float_format="%.3f"), "\n")
 
 colors = ["#999999" if m in ("아무것도 안 함(무작위)", "사람 규칙") else "#d9603b" for m in board["모델"]]
 fig, ax = plt.subplots(figsize=(8, 4.5))
